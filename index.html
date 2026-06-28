@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NurExchange — Namuna sahifa</title>
+<style>
+  :root{
+    --bg-0: #0B0E11;
+    --bg-1: #111418;
+    --bg-2: #181B20;
+    --line: #23262C;
+    --yellow: #F0B90B;
+    --yellow-soft: #F0B90B22;
+    --text-hi: #EAECEF;
+    --text-lo: #848E9C;
+    --green: #0ECB81;
+    --red: #F6465D;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg-0);
+    color:var(--text-hi);
+    font-family:'Segoe UI', Tahoma, Arial, sans-serif;
+    overflow-x:hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer;}
+
+  /* ---------- DEMO BANNER ---------- */
+  .demo-banner{
+    background:var(--yellow);
+    color:#1a1a1a;
+    text-align:center;
+    font-size:13px;
+    font-weight:700;
+    padding:8px 16px;
+    letter-spacing:.3px;
+  }
+
+  /* ---------- HEADER ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 5%;
+    border-bottom:1px solid var(--line);
+    position:sticky;
+    top:0;
+    background:rgba(11,14,17,0.92);
+    backdrop-filter:blur(8px);
+    z-index:50;
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:21px;
+    font-weight:800;
+    letter-spacing:-.3px;
+  }
+  .logo-mark{
+    width:30px;height:30px;
+    position:relative;
+  }
+  .logo-mark svg{width:100%;height:100%;}
+  nav{display:flex; gap:34px; font-size:14.5px; font-weight:600; color:var(--text-lo);}
+  nav a{transition:color .2s;}
+  nav a:hover{color:var(--text-hi);}
+  .header-actions{display:flex; gap:12px; align-items:center;}
+  .btn{
+    padding:10px 22px;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:700;
+    border:none;
+    transition:transform .15s, opacity .2s;
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn-ghost{background:transparent; color:var(--text-hi); border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--text-lo);}
+  .btn-solid{background:var(--yellow); color:#1a1a1a;}
+  .btn-solid:hover{opacity:.9;}
+  .btn[disabled]{opacity:.45; cursor:not-allowed; transform:none !important;}
+
+  @media (max-width: 880px){
+    nav{display:none;}
+  }
+
+  /* ---------- TICKER STRIP (signature element) ---------- */
+  .ticker-wrap{
+    border-bottom:1px solid var(--line);
+    background:var(--bg-1);
+    overflow:hidden;
+    position:relative;
+    height:40px;
+    display:flex;
+    align-items:center;
+  }
+  .ticker-wrap::before, .ticker-wrap::after{
+    content:'';
+    position:absolute;
+    top:0; bottom:0;
+    width:60px;
+    z-index:2;
+    pointer-events:none;
+  }
+  .ticker-wrap::before{left:0; background:linear-gradient(90deg, var(--bg-1), transparent);}
+  .ticker-wrap::after{right:0; background:linear-gradient(270deg, var(--bg-1), transparent);}
+  .ticker-track{
+    display:flex;
+    gap:40px;
+    white-space:nowrap;
+    animation:scrollTicker 38s linear infinite;
+    padding-left:20px;
+  }
+  @keyframes scrollTicker{
+    from{transform:translateX(0);}
+    to{transform:translateX(-50%);}
+  }
+  .tick{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+    font-weight:600;
+    color:var(--text-lo);
+  }
+  .tick b{color:var(--text-hi); font-weight:700;}
+  .tick .up{color:var(--green);}
+  .tick .down{color:var(--red);}
+
+  /* ---------- TRADING TERMINAL ---------- */
+  .term-scroll{
+    overflow-x:auto;
+    border-bottom:1px solid var(--line);
+  }
+  .term-toolbar, .term-body, .term-bottom-tabs{
+    min-width:1180px;
+  }
+
+  .term-toolbar{
+    display:flex;
+    align-items:center;
+    gap:30px;
+    padding:14px 20px;
+    border-bottom:1px solid var(--line);
+  }
+  .term-symbol{display:flex; align-items:center; gap:10px; flex-shrink:0;}
+  .term-star{color:var(--yellow); font-size:15px;}
+  .term-coin-badge{
+    width:26px;height:26px;border-radius:50%;
+    background:linear-gradient(135deg,#F0B90B,#F8D33A);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:800;color:#1a1a1a;flex-shrink:0;
+  }
+  .term-symbol-name{font-weight:700;font-size:14.5px;}
+  .term-perp-badge{
+    font-size:10.5px;font-weight:700;color:var(--text-lo);
+    border:1px solid var(--line);border-radius:4px;padding:2px 6px;
+  }
+  .term-price-block{flex-shrink:0;}
+  .term-price-block b{font-size:19px;font-weight:800;color:var(--green); display:block; line-height:1.2;}
+  .term-price-block span{font-size:11.5px;color:var(--green);font-weight:700;}
+  .term-stat{flex-shrink:0;font-size:11px;color:var(--text-lo);white-space:nowrap;}
+  .term-stat b{display:block;color:var(--text-hi);font-weight:700;font-size:12.5px;margin-top:3px;}
+
+  .term-body{display:flex;}
+  .term-chart-col{flex:1; min-width:0; border-right:1px solid var(--line); display:flex; flex-direction:column;}
+  .term-chart-toolbar{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 16px;border-bottom:1px solid var(--line);
+    font-size:12px;color:var(--text-lo);
+  }
+  .term-chart-toolbar .tf{padding:4px 9px;border-radius:4px;font-weight:600;cursor:pointer;}
+  .term-chart-toolbar .tf.active{background:var(--yellow-soft);color:var(--yellow);}
+  .term-chart-toolbar .sep{width:1px;height:16px;background:var(--line);margin:0 4px;}
+  .term-legend{
+    padding:10px 16px 0;
+    font-size:11px;color:var(--text-lo);display:flex;gap:16px;flex-wrap:wrap;
+  }
+  .term-legend b{color:var(--text-hi); font-weight:700;}
+  .term-legend .ma1{color:#F0B90B;}
+  .term-legend .ma2{color:#E14EC1;}
+  .term-legend .ma3{color:#9B7BFF;}
+  .term-chart-svg-wrap{padding:4px 8px 0; flex:1;}
+  .term-vol-svg-wrap{padding:0 8px 10px;}
+
+  .term-orderbook-col{
+    width:280px;flex-shrink:0;border-right:1px solid var(--line);
+    display:flex;flex-direction:column;
+  }
+  .term-panel-head{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:12px 16px;font-size:13px;font-weight:700;border-bottom:1px solid var(--line);
+  }
+  .term-panel-head .sub{font-size:11px;color:var(--text-lo);font-weight:600;}
+  .ob-cols{
+    display:flex;justify-content:space-between;
+    padding:8px 16px 4px;font-size:10.5px;color:var(--text-lo);
+  }
+  .ob-row{
+    display:flex;justify-content:space-between;
+    padding:2.5px 16px;font-size:11.5px;
+  }
+  .ob-row .p{font-weight:700;flex:1;}
+  .ob-row.ask .p{color:var(--red);}
+  .ob-row.bid .p{color:var(--green);}
+  .ob-row .s, .ob-row .sum{color:var(--text-lo);flex:1;text-align:right;}
+  .ob-mid{
+    padding:10px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:8px;
+  }
+  .ob-mid b{font-size:17px;font-weight:800;color:var(--green);}
+  .ob-mid span{font-size:11px;color:var(--text-lo);}
+  .term-trades-head{display:flex;gap:16px;padding:12px 16px;font-size:12.5px;font-weight:700;border-top:1px solid var(--line);}
+  .term-trades-head span{color:var(--text-lo);cursor:pointer;}
+  .term-trades-head span.active{color:var(--text-hi);}
+  .tr-cols{display:flex;justify-content:space-between;padding:0 16px 4px;font-size:10.5px;color:var(--text-lo);}
+  .tr-row{display:flex;justify-content:space-between;padding:2.5px 16px;font-size:11.5px;}
+  .tr-row .p{flex:1;font-weight:700;}
+  .tr-row.up .p{color:var(--green);}
+  .tr-row.down .p{color:var(--red);}
+  .tr-row .a, .tr-row .t{flex:1;text-align:right;color:var(--text-lo);}
+
+  .term-trade-col{width:300px;flex-shrink:0;padding:16px;}
+  .term-pills{display:flex;gap:8px;margin-bottom:16px;}
+  .term-pill{
+    font-size:11.5px;font-weight:700;padding:6px 12px;border:1px solid var(--line);border-radius:6px;color:var(--text-hi);
+    cursor:pointer;
+  }
+  .term-tabs{display:flex;gap:18px;font-size:13px;font-weight:700;color:var(--text-lo);margin-bottom:18px;border-bottom:1px solid var(--line);}
+  .term-tabs span{padding-bottom:10px;cursor:pointer;}
+  .term-tabs span.active{color:var(--text-hi);border-bottom:2px solid var(--yellow);}
+  .term-avbl-row{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-lo);margin-bottom:14px;}
+  .term-field-label{font-size:11.5px;color:var(--text-lo);margin-bottom:6px;}
+  .term-input{
+    display:flex;justify-content:space-between;align-items:center;
+    background:var(--bg-2);border:1px solid var(--line);border-radius:6px;
+    padding:10px 12px;margin-bottom:14px;font-size:13px;font-weight:700;
+    cursor:pointer;
+  }
+  .term-input span{font-size:11.5px;color:var(--text-lo);font-weight:600;}
+  .term-slider-track{
+    height:4px;background:var(--line);border-radius:2px;margin:0 2px 6px;position:relative;
+  }
+  .term-slider-track i{
+    position:absolute;left:0;top:0;bottom:0;width:32%;background:var(--yellow);border-radius:2px;
+  }
+  .term-slider-dots{display:flex;justify-content:space-between;margin:0 0 16px;}
+  .term-slider-dots i{width:7px;height:7px;border-radius:50%;background:var(--bg-2);border:2px solid var(--line);}
+  .term-check-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-lo);margin-bottom:10px;cursor:pointer;}
+  .term-check-row input{accent-color:var(--yellow);}
+  .term-check-row .grow{flex:1;}
+  .term-buy-sell{display:flex;gap:10px;margin:16px 0 14px;}
+  .term-buy-sell button{flex:1;padding:13px;border-radius:6px;font-weight:800;font-size:13.5px;border:none;}
+  .term-buy{background:var(--green);color:#062b1b;}
+  .term-sell{background:var(--red);color:#330912;}
+  .term-liq-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:11px;color:var(--text-lo);}
+  .term-liq-grid b{color:var(--text-hi);}
+
+  .term-account{border-top:1px solid var(--line);padding:18px 16px;}
+  .term-account h4{font-size:12.5px;margin-bottom:14px;}
+  .term-acc-row{display:flex;justify-content:space-between;font-size:12px;color:var(--text-lo);margin-bottom:10px;}
+  .term-acc-row b{color:var(--text-hi);font-weight:700;}
+  .term-single-asset{
+    width:100%;margin-top:6px;padding:11px;border-radius:6px;background:var(--bg-2);
+    border:1px solid var(--line);color:var(--text-hi);font-size:12.5px;font-weight:700;
+  }
+
+  .term-bottom-tabs{
+    display:flex;gap:24px;padding:14px 20px;font-size:12.5px;font-weight:600;color:var(--text-lo);
+  }
+  .term-bottom-tabs span{flex-shrink:0;cursor:pointer;}
+  .term-bottom-tabs span.active{color:var(--text-hi);}
+
+  .term-demo-ribbon{
+    text-align:center;
+    font-size:11.5px;
+    color:var(--text-lo);
+    padding:10px 20px;
+    border-bottom:1px solid var(--line);
+    background:var(--bg-1);
+  }
+
+  /* ---------- TRUST / STATS STRIP ---------- */
+  .trust-strip{
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    background:var(--bg-1);
+    padding:46px 5%;
+  }
+  .trust-grid{
+    max-width:1200px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:30px;
+    text-align:center;
+  }
+  .stat b{
+    display:block;
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:-.5px;
+  }
+  .stat span{
+    font-size:13px;
+    color:var(--text-lo);
+    font-weight:600;
+  }
+  .trust-grid .stat b{font-size:30px;}
+  .trust-grid .stat{margin:0 auto;}
+  @media (max-width:760px){
+    .trust-grid{grid-template-columns:repeat(2,1fr); gap:34px;}
+  }
+
+  .disclaimer-note{
+    text-align:center;
+    font-size:12px;
+    color:var(--text-lo);
+    margin-top:28px;
+  }
+
+  footer{
+    padding:50px 5% 30px;
+    text-align:center;
+    color:var(--text-lo);
+    font-size:13px;
+  }
+
+  /* ---------- SETTINGS PANEL (edit toast texts) ---------- */
+  .settings-fab{
+    position:fixed;
+    bottom:24px;
+    left:24px;
+    z-index:150;
+    background:var(--bg-1);
+    border:1px solid var(--line);
+    color: rgb(26, 24, 24);
+    border-radius:30px;
+    padding:11px 18px;
+    font-size:13px;
+    font-weight:700;
+    box-shadow:0 10px 30px -10px rgba(0,0,0,.55);
+  }
+  .settings-fab:hover{border-color:var(--yellow); color:var(--yellow);}
+  .settings-panel{
+    position:fixed;
+    bottom:74px;
+    left:24px;
+    z-index:150;
+    width:320px;
+    max-width:88vw;
+    background:var(--bg-1);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px;
+    box-shadow:0 25px 50px -12px rgba(0,0,0,.6);
+    display:none;
+  }
+  .settings-panel.show{display:block;}
+  .settings-panel h4{font-size:14px; margin-bottom:14px;}
+  .settings-panel label{font-size:12px; color:var(--text-lo); display:block; margin-bottom:6px;}
+  .settings-panel input, .settings-panel textarea{
+    width:100%;
+    background:var(--bg-2);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:9px 10px;
+    color:var(--text-hi);
+    font-size:13px;
+    margin-bottom:14px;
+    font-family:inherit;
+    resize:vertical;
+  }
+  .settings-panel .row-actions{display:flex; gap:8px;}
+  .settings-panel .row-actions .btn{flex:1; padding:9px;}
+
+  /* ---------- WARNING TOAST NOTIFICATION ---------- */
+  .toast-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(11,14,17,0.55);
+    backdrop-filter:blur(2px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+    z-index:200;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s ease;
+  }
+  .toast-overlay.show{
+    opacity:1;
+    pointer-events:auto;
+  }
+  .toast-card{
+    background:var(--bg-1);
+    border:1px solid var(--line);
+    border-left:6px solid var(--yellow);
+    border-radius:22px;
+    width:680px;
+    max-width:94vw;
+    padding:56px 52px 44px;
+    box-shadow:0 25px 60px -12px rgba(0,0,0,0.65);
+    transform:translateY(24px) scale(.97);
+    opacity:0;
+    transition:transform .28s cubic-bezier(.34,1.56,.64,1), opacity .25s ease;
+    text-align:center;
+  }
+  .toast-overlay.show .toast-card{
+    transform:translateY(0) scale(1);
+    opacity:1;
+  }
+  .toast-icon-row{
+    display:flex;
+    justify-content:center;
+    margin-bottom:26px;
+  }
+  .toast-icon{
+    width:96px;height:96px;
+    flex-shrink:0;
+    border-radius:50%;
+    background:var(--yellow-soft);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .toast-icon svg{width:54px;height:54px;}
+  .toast-title{
+    font-size:28px;
+    font-weight:800;
+    color:var(--text-hi);
+    margin-bottom:20px;
+  }
+  .toast-text{
+    font-size:15.5px;
+    color:var(--text-lo);
+    line-height:1.75;
+    margin:0 auto 16px;
+    max-width:500px;
+  }
+  .toast-subtext{
+    font-size:16px;
+    font-weight:800;
+    color:var(--text-hi);
+    margin:0 auto 32px;
+  }
+  .toast-actions{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+  }
+  .toast-actions .btn{
+    padding:13px 30px;
+    font-size:15.5px;
+  }
+</style>
+</head>
+<body>
+
+
+
+  <header>
+    <div class="logo">
+      <span class="logo-mark">
+        <svg viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="8" fill="#F0B90B"/>
+          <path d="M16 7L19 10L16 13L13 10L16 7Z" fill="#0B0E11"/>
+          <path d="M16 19L19 22L16 25L13 22L16 19Z" fill="#0B0E11"/>
+          <path d="M9 13L12 16L9 19L6 16L9 13Z" fill="#0B0E11"/>
+          <path d="M23 13L26 16L23 19L20 16L23 13Z" fill="#0B0E11"/>
+        </svg>
+      </span>
+      NurExchange
+    </div>
+    <nav>
+      <a href="#">Savdo</a>
+      <a href="#">Bozorlar</a>
+      <a href="#">Ta'lim</a>
+      <a href="#">Xavfsizlik</a>
+    </nav>
+    <div class="header-actions" id="headerAuthBtns">
+      <button class="btn btn-ghost" onclick="showToast()">Kirish</button>
+      <button class="btn btn-solid" onclick="showToast()">Ro'yxatdan o'tish</button>
+    </div>
+  </header>
+
+  <div class="ticker-wrap">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <section class="terminal-section">
+    <div class="term-scroll">
+      <div class="term-toolbar">
+        <div class="term-symbol">
+          <span class="term-star">★</span>
+          <span class="term-coin-badge">N</span>
+          <span class="term-symbol-name">NURUSDT</span>
+          <span class="term-perp-badge">Perp</span>
+        </div>
+        <div class="term-price-block">
+          <b id="termPrice">59,892.2</b>
+          <span id="termPriceDelta">-882.2 -1.45%</span>
+        </div>
+        <div class="term-stat">Mark<b>59,885.3</b></div>
+        <div class="term-stat">Index<b>59,920.3</b></div>
+        <div class="term-stat">Funding (8h)<b>0.00419%</b></div>
+        <div class="term-stat">24s Yuqori<b>60,809.8</b></div>
+        <div class="term-stat">24s Past<b>59,714.8</b></div>
+        <div class="term-stat">24s Hajm(NUR)<b>4,718,713.05</b></div>
+        <div class="term-stat">24s Hajm(USDT)<b>6,215,214,129</b></div>
+      </div>
+
+      <div class="term-body">
+        <div class="term-chart-col">
+          <div class="term-chart-toolbar">
+            <span class="tf" onclick="showToast()">1s</span>
+            <span class="tf" onclick="showToast()">15m</span>
+            <span class="tf" onclick="showToast()">1H</span>
+            <span class="tf" onclick="showToast()">4H</span>
+            <span class="tf active">1D</span>
+            <span class="tf" onclick="showToast()">1W</span>
+            <span class="sep"></span>
+            <span class="tf" onclick="showToast()">Original</span>
+            <span class="tf" onclick="showToast()">TradingView</span>
+          </div>
+          <div class="term-legend">
+            <span>O <b id="legO">60,000.4</b></span>
+            <span>Y <b id="legH">60,543.3</b></span>
+            <span>P <b id="legL">59,714.8</b></span>
+            <span>Y <b id="legC">59,892.2</b></span>
+            <span class="ma1">MA(7) <b id="legMa1">61,067.7</b></span>
+            <span class="ma2">MA(25) <b id="legMa2">62,815.8</b></span>
+            <span class="ma3">MA(99) <b id="legMa3">71,557.5</b></span>
+          </div>
+          <div class="term-chart-svg-wrap">
+            <svg id="candleChart" viewBox="0 0 1000 300" width="100%" height="300" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="term-vol-svg-wrap">
+            <svg id="volChart" viewBox="0 0 1000 70" width="100%" height="70" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <div class="term-orderbook-col">
+          <div class="term-panel-head">Order Book <span class="sub">0.1</span></div>
+          <div class="ob-cols"><span>Narx (USDT)</span><span>Hajm (NUR)</span><span>Jami</span></div>
+          <div id="obAsks"></div>
+          <div class="ob-mid"><b id="obMidPrice">59,892.2</b> <span>↑ 59,885.3</span></div>
+          <div id="obBids"></div>
+          <div class="term-trades-head"><span class="active">Savdolar</span><span>Top o'sishlar</span></div>
+          <div class="tr-cols"><span>Narx</span><span>Hajm</span><span>Vaqt</span></div>
+          <div id="trList"></div>
+        </div>
+
+        <div class="term-trade-col">
+          <div class="term-pills">
+            <span class="term-pill" onclick="showToast()">Cross</span>
+            <span class="term-pill" onclick="showToast()">20x</span>
+            <span class="term-pill" onclick="showToast()">S</span>
+          </div>
+          <div class="term-tabs">
+            <span class="active">Limit</span>
+            <span onclick="showToast()">Market</span>
+            <span onclick="showToast()">Conditional</span>
+          </div>
+          <div class="term-avbl-row"><span>Mavjud — USDT</span><span>⇄</span></div>
+          <div class="term-field-label">Narx</div>
+          <div class="term-input" onclick="showToast()"><span>59,883.5</span><span>USDT</span></div>
+          <div class="term-field-label">Hajm</div>
+          <div class="term-input" onclick="showToast()"><span>0.000</span><span>NUR</span></div>
+          <div class="term-slider-track"><i></i></div>
+          <div class="term-slider-dots"><i></i><i></i><i></i><i></i><i></i></div>
+          <label class="term-check-row"><input type="checkbox" onclick="showToast()"><span class="grow">TP/SL</span></label>
+          <label class="term-check-row"><input type="checkbox" onclick="showToast()"><span class="grow">Faqat kamaytirish</span><span>TIF GTC</span></label>
+          <div class="term-buy-sell">
+            <button class="term-buy" onclick="showToast()">Buy/Long</button>
+            <button class="term-sell" onclick="showToast()">Sell/Short</button>
+          </div>
+          <div class="term-liq-grid">
+            <span>Liq narx -- USDT</span><span>Liq narx -- USDT</span>
+            <span>Xarajat <b>0.00 USDT</b></span><span>Xarajat <b>0.00 USDT</b></span>
+            <span>Maks <b>0.000 NUR</b></span><span>Maks <b>0.000 NUR</b></span>
+          </div>
+
+          <div class="term-account">
+            <h4>Hisob</h4>
+            <div class="term-acc-row"><span>Margin darajasi</span><b>0.00%</b></div>
+            <div class="term-acc-row"><span>Saqlash margini</span><b>0.0000 USDT</b></div>
+            <div class="term-acc-row"><span>Margin balansi</span><b>0.0000 USDT</b></div>
+            <button class="term-single-asset" onclick="showToast()">Yagona aktiv rejimi</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="term-bottom-tabs">
+        <span class="active" onclick="showToast()">Pozitsiyalar(0)</span>
+        <span onclick="showToast()">Ochiq orderlar(0)</span>
+        <span onclick="showToast()">Order tarixi</span>
+        <span onclick="showToast()">Savdo tarixi</span>
+        <span onclick="showToast()">Tranzaksiya tarixi</span>
+        <span onclick="showToast()">Botlar</span>
+        <span onclick="showToast()">Aktivlar</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="trust-strip" id="explainer">
+    <div class="trust-grid">
+      <div class="stat"><b>Faqat UI</b><span>Hech qanday backend yo'q</span></div>
+      <div class="stat"><b>Login yo'q</b><span>Hisob yaratilmaydi</span></div>
+      <div class="stat"><b>Hamyon yo'q</b><span>Wallet ulanmaydi</span></div>
+      <div class="stat"><b>0 tranzaksiya</b><span>Hech narsa saqlanmaydi</span></div>
+    </div>
+  </section>
+
+  <footer>
+    NurExchange Demo · faqat ta'lim/portfolio maqsadida yaratilgan dizayn namunasi · 2026
+  </footer>
+
+  <div class="toast-overlay" id="toastOverlay">
+    <div class="toast-card">
+      <div class="toast-icon-row">
+        <div class="toast-icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L22 20H2L12 2Z" fill="#F0B90B"/>
+            <rect x="11" y="9" width="2" height="6" fill="#0B0E11"/>
+            <rect x="11" y="16" width="2" height="2" fill="#0B0E11"/>
+          </svg>
+        </div>
+      </div>
+      <div class="toast-title" id="toastTitleEl">Bu funksiya faol emas</div>
+      <p class="toast-text" id="toastText1El">
+        Bu — namuna sahifa, shuning uchun ro'yxatdan o'tish yoki kirish imkoni yo'q. Hech qanday ma'lumot yuborilmaydi va saqlanmaydi.
+      </p>
+      <p class="toast-subtext" id="toastText2El">Real tranzaksiya amalga oshmaydi.</p>
+      <div class="toast-actions">
+        <button class="btn btn-ghost" onclick="hideToast()">Bekor qilish</button>
+        <button class="btn btn-solid" onclick="hideToast()">Qabul qilish</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="settings-fab" onclick="toggleSettings()">⚙️ Matnlarni tahrirlash</button>
+  <div class="settings-panel" id="settingsPanel">
+    <h4>Bildirishnoma matnlarini tahrirlash</h4>
+    <label>Sarlavha (katta, qalin)</label>
+    <input type="text" id="inputTitle" value="Bu funksiya faol emas">
+    <label>Asosiy matn (text1)</label>
+    <textarea id="inputText1" rows="3">Bu — namuna sahifa, shuning uchun ro'yxatdan o'tish yoki kirish imkoni yo'q. Hech qanday ma'lumot yuborilmaydi va saqlanmaydi.</textarea>
+    <label>Qalin matn (text2)</label>
+    <input type="text" id="inputText2" value="Real tranzaksiya amalga oshmaydi.">
+    <div class="row-actions">
+      <button class="btn btn-ghost" onclick="toggleSettings()">Yopish</button>
+      <button class="btn btn-solid" onclick="saveSettings()">Saqlash</button>
+    </div>
+  </div>
+
+<script>
+  // Ticker content (duplicated for seamless loop)
+  const coins = [
+    {n:'BTC', p:'64,212.40', d:'+2.34%', up:true},
+    {n:'ETH', p:'3,481.12', d:'+1.02%', up:true},
+    {n:'BNB', p:'612.88', d:'-0.45%', up:false},
+    {n:'SOL', p:'171.05', d:'+4.91%', up:true},
+    {n:'XRP', p:'0.612', d:'-1.18%', up:false},
+    {n:'ADA', p:'0.451', d:'+0.76%', up:true},
+    {n:'DOGE', p:'0.1842', d:'-0.92%', up:false},
+    {n:'AVAX', p:'38.22', d:'+3.15%', up:true},
+  ];
+  function buildTicker(){
+    const track = document.getElementById('tickerTrack');
+    const set = coins.map(c => `
+      <div class="tick">
+        <b>${c.n}</b> ${c.p}
+        <span class="${c.up ? 'up' : 'down'}">${c.up ? '▲' : '▼'} ${c.d}</span>
+      </div>`).join('');
+    track.innerHTML = set + set; // duplicate for infinite scroll illusion
+  }
+  buildTicker();
+
+  // ---------- Candlestick chart + moving averages ----------
+  function buildCandlesChart(){
+    const n = 70;
+    const w = 1000, h = 300;
+    let price = 60000.4;
+    const candles = [];
+    for(let i=0;i<n;i++){
+      const open = price;
+      const change = (Math.random()-0.52) * 1300;
+      const close = Math.max(40000, open + change);
+      const high = Math.max(open,close) + Math.random()*450;
+      const low = Math.min(open,close) - Math.random()*450;
+      candles.push({open,high,low,close});
+      price = close;
+    }
+    const allVals = candles.flatMap(c=>[c.high,c.low]);
+    const max = Math.max(...allVals), min = Math.min(...allVals);
+    const range = max-min || 1;
+    const cw = w/n;
+    const y = v => h - ((v-min)/range)*(h-24) - 12;
+
+    let body = '';
+    candles.forEach((c,i)=>{
+      const x = i*cw + cw/2;
+      const up = c.close >= c.open;
+      const color = up ? 'var(--green)' : 'var(--red)';
+      const bodyTop = y(Math.max(c.open,c.close));
+      const bodyBot = y(Math.min(c.open,c.close));
+      body += `<line x1="${x.toFixed(1)}" y1="${y(c.high).toFixed(1)}" x2="${x.toFixed(1)}" y2="${y(c.low).toFixed(1)}" stroke="${color}" stroke-width="1"/>`;
+      body += `<rect x="${(x-cw*0.32).toFixed(1)}" y="${bodyTop.toFixed(1)}" width="${(cw*0.64).toFixed(1)}" height="${Math.max(1,bodyBot-bodyTop).toFixed(1)}" fill="${color}"/>`;
+    });
+
+    function sma(period){
+      let pts = [];
+      for(let i=period-1;i<n;i++){
+        let sum=0;
+        for(let k=0;k<period;k++) sum += candles[i-k].close;
+        const x = i*cw + cw/2;
+        pts.push(`${x.toFixed(1)},${y(sum/period).toFixed(1)}`);
+      }
+      return pts.join(' ');
+    }
+    const lines = `
+      <polyline points="${sma(7)}" fill="none" stroke="#F0B90B" stroke-width="1.3"/>
+      <polyline points="${sma(25)}" fill="none" stroke="#E14EC1" stroke-width="1.3"/>
+      <polyline points="${sma(Math.min(60,n-1))}" fill="none" stroke="#9B7BFF" stroke-width="1.3"/>
+    `;
+    document.getElementById('candleChart').innerHTML = body + lines;
+
+    // volume bars
+    const volH = 70;
+    let volBody = '';
+    candles.forEach((c,i)=>{
+      const x = i*cw + cw/2;
+      const up = c.close >= c.open;
+      const vh = 6 + Math.random()*volH*0.85;
+      volBody += `<rect x="${(x-cw*0.32).toFixed(1)}" y="${(volH-vh).toFixed(1)}" width="${(cw*0.64).toFixed(1)}" height="${vh.toFixed(1)}" fill="${up?'var(--green)':'var(--red)'}" opacity="0.55"/>`;
+    });
+    document.getElementById('volChart').innerHTML = volBody;
+
+    // header/legend numbers
+    const last = candles[candles.length-1];
+    const first = candles[0];
+    document.getElementById('termPrice').textContent = last.close.toLocaleString('en-US',{maximumFractionDigits:1});
+    document.getElementById('obMidPrice').textContent = last.close.toLocaleString('en-US',{maximumFractionDigits:1});
+    document.getElementById('legO').textContent = first.open.toLocaleString('en-US',{maximumFractionDigits:1});
+    document.getElementById('legH').textContent = max.toLocaleString('en-US',{maximumFractionDigits:1});
+    document.getElementById('legL').textContent = min.toLocaleString('en-US',{maximumFractionDigits:1});
+    document.getElementById('legC').textContent = last.close.toLocaleString('en-US',{maximumFractionDigits:1});
+  }
+
+  // ---------- Order book rows ----------
+  function buildOrderBook(){
+    const base = 59892.2;
+    let asks = [], bids = [];
+    for(let i=8;i>=1;i--){
+      asks.push({p:(base + i*0.3 + Math.random()*0.2).toFixed(1), s:(Math.random()*1.6+0.001).toFixed(3)});
+    }
+    for(let i=1;i<=8;i++){
+      bids.push({p:(base - i*0.3 - Math.random()*0.2).toFixed(1), s:(Math.random()*1.6+0.001).toFixed(3)});
+    }
+    let sumA = 0;
+    document.getElementById('obAsks').innerHTML = asks.map(r=>{
+      sumA += parseFloat(r.s);
+      return `<div class="ob-row ask"><span class="p">${r.p}</span><span class="s">${r.s}</span><span class="sum">${sumA.toFixed(3)}</span></div>`;
+    }).join('');
+    let sumB = 0;
+    document.getElementById('obBids').innerHTML = bids.map(r=>{
+      sumB += parseFloat(r.s);
+      return `<div class="ob-row bid"><span class="p">${r.p}</span><span class="s">${r.s}</span><span class="sum">${sumB.toFixed(3)}</span></div>`;
+    }).join('');
+  }
+
+  // ---------- Recent trades list ----------
+  function buildTradesList(){
+    const base = 59892.2;
+    const now = new Date();
+    let rows = '';
+    for(let i=0;i<9;i++){
+      const up = Math.random() > 0.45;
+      const p = (base + (up?1:-1)*Math.random()*12).toFixed(1);
+      const a = (Math.random()*0.9+0.001).toFixed(3);
+      const t = new Date(now.getTime() - i*4000);
+      const hh = String(t.getHours()).padStart(2,'0');
+      const mm = String(t.getMinutes()).padStart(2,'0');
+      const ss = String(t.getSeconds()).padStart(2,'0');
+      rows += `<div class="tr-row ${up?'up':'down'}"><span class="p">${p}</span><span class="a">${a}</span><span class="t">${hh}:${mm}:${ss}</span></div>`;
+    }
+    document.getElementById('trList').innerHTML = rows;
+  }
+
+  buildCandlesChart();
+  buildOrderBook();
+  buildTradesList();
+  setInterval(buildCandlesChart, 5000);
+  setInterval(buildOrderBook, 2500);
+  setInterval(buildTradesList, 3000);
+
+  // Warning toast notification controls
+  function showToast(){
+    document.getElementById('toastOverlay').classList.add('show');
+    document.getElementById('headerAuthBtns').style.visibility = 'hidden';
+  }
+  function hideToast(){
+    document.getElementById('toastOverlay').classList.remove('show');
+    document.getElementById('headerAuthBtns').style.visibility = 'visible';
+  }
+  document.getElementById('toastOverlay').addEventListener('click', function(e){
+    if(e.target === this) hideToast();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') hideToast();
+  });
+
+  // Settings panel: edit toast title / text1 / text2 (in-memory only, no backend)
+  function toggleSettings(){
+    document.getElementById('settingsPanel').classList.toggle('show');
+  }
+  function saveSettings(){
+    document.getElementById('toastTitleEl').textContent = document.getElementById('inputTitle').value;
+    document.getElementById('toastText1El').textContent = document.getElementById('inputText1').value;
+    document.getElementById('toastText2El').textContent = document.getElementById('inputText2').value;
+    toggleSettings();
+  }
+</script>
+
+</body>
+</html>
